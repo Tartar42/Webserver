@@ -1,4 +1,12 @@
 .env
 
+
 build/
+
 CMakeLists.txt
+handyStuff.txt
+requirements.txt
+tox.ini
+
+
+test/
