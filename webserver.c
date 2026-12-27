@@ -93,7 +93,6 @@ int headerTeilKorrektheit(char *method1, int resultScan1, char *line_end1, char 
 
 int handlePut(int status2, char *method2, char* path2, char* reason2, int MAX_RES2, int requestBodyLen2, char* requestBody2){
 
-    if (status2 != 400 && strcmp(method2, "PUT") == 0){ //?? bitte kleinschrittig anschauen
         if (strncmp(path2, "/dynamic/", strlen("/dynamic/")) != 0){
             status2 = 403;
             strcpy(reason2, "Forbidden");
@@ -137,39 +136,68 @@ int handlePut(int status2, char *method2, char* path2, char* reason2, int MAX_RE
                 return 204;
             }
         }
-    }
 
 }
 
 
 
 
-int handleDelete(int status2, char *method2, char* path2, char* reason2, int MAX_RES2){
+int handleGet(char* path2, char* body2, char* reason2, int status2){ //????
 
-    // 1. Pfad beginnt nicht mit /dynamic/  → reason setzen, return 403
-    // 2. Schleife: treffer und frei suchen
-    // 3. kein Fach oder Body zu groß       → return 500
-    // 4. speichern
-    // 5. return 201 (neu) oder 204 (überschrieben)
-
-
-
-    if (status2 != 400 && strcmp(method2, "Delete") == 0){
-        if (strncmp(path2, "/dynamic/", strlen("/dynamic/")) != 0){
-            status2 = 403;
-            strcpy(reason2, "Forbidden");
+    for (int i = 0; i < MAX_RES; i++) {
+        if (store[i].belegt && strcmp(store[i].path, path2) == 0) {
+            strcpy(body2, store[i].body);
+            strcpy(reason2, "OK");
+            return 200;
         }
-        else{
-            int indexbeiDemPfadImStore = -1; //nicht 0, da sotr[0] ein Fach ist
-            int indexStoreFrei = -1;
+    }
+    strcpy(reason2, "Not Found");
+    return 404;
 
-            for (int i = 0; i < MAX_RES2; i++) { //loop sees which index is found
-                // B: ist store[i] belegt UND hat denselben Pfad? -> treffer = i
-                // C: ist store[i] frei? -> frei = i
+    /*
+
+    if (strncmp(path2, "/dynamic/", strlen("/dynamic/")) == 0){
+        status2 = 403;
+        strcpy(reason2, "Forbidden");
+    }
+
+    else{
+        int indexbeiDemPfadImStore = -1; //nicht 0, da sotr[0] ein Fach ist
+        int indexStoreFrei = -1;
+
+        for (int i = 0; i < MAX_RES; i++) { //loop sees which index is found
+            if (store[i].belegt && strcmp(store[i].path, path2) ) {          // benutzt und gleicher Pfad
+                strcpy(body2, store[i].body);
+                strcpy(reason2, "OK");
+                return 200;
             }
+        }
+        strcpy(reason2, "Not Found");
+        return 404; 
+    }
+    */
+
+}
+
+
+
+int handleDelete(char* path2, char* reason2){
+
+    if (strncmp(path2, "/dynamic/", strlen("/dynamic/")) != 0) {
+        strcpy(reason2, "Forbidden");
+        return 403;
+    }
+
+    for (int i = 0; i < MAX_RES; i++) {
+        if (store[i].belegt && strcmp(store[i].path, path2) == 0) {
+            store[i].belegt = 0;                    // A: Fach freigeben
+            strcpy(reason2, "No Content");
+            return 204;                // B: welcher Status?
         }
     }
 
+    strcpy(reason2, "Not Found");
+    return 404;
 }
 
 
@@ -196,13 +224,24 @@ int createResponse(char *package1,char *header1, char *response1, char *reason1,
         status1 = headerTeilKorrektheit(method1, resultScan1, line_end1, httpVersion1, reason1);
         char *header = line_end1 + 2; //+ 2 weil \r\n
 
+        FILE *file;
+        body1[0] = '\0';
+
         if (status1 != 400 && strcmp(method1, "PUT") == 0) {
             //handlePut(int status2, char *method2, char* path2, char* reason2, int MAX_RES2, int requestBodyLen2, char* requestBody2)
             status1 = handlePut(status1, method1, path1, reason1, MAX_RES1, requestBodyLen1, requestBody1);;
         }
 
-        FILE *file;
-        body1[0] = '\0';
+        if (status1 == 404 && strcmp(method1, "GET") == 0 && strncmp(path1, "/dynamic/", 9) == 0) {   // GET auf /dynamic/
+            //(char* path2, char* body2, char* reason2, int status2)
+            status1 = handleGet(path1, body1, reason1, status1);
+        }
+
+        if (status1 != 400 && strcmp(method1, "DELETE") == 0) {   // GET auf /dynamic/
+            //handleDelete(char* path2, char* reason2)
+            status1 = handleDelete(path1, reason1);
+        }
+
 
         if (status1 == 404){
             if(strcmp(path1, "/static/bar") == 0){
