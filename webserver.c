@@ -201,6 +201,92 @@ int handleDelete(char* path2, char* reason2){
 }
 
 
+int handleStatic(char* path2, int file2, int status2, int reason2, char* body2, int bodylencap2){
+
+    if(strcmp(path2, "/static/bar") == 0){
+
+        file2 = fopen("webserver/static/bar", "r");
+
+        if (file2 == NULL){
+            status2 = 404;
+            strcpy(reason2, "Not Found");
+        }
+
+        else{
+            size_t bytesRead = fread(body2, 1, bodylencap2 - 1, file2);
+            body2[bytesRead] = '\0';
+
+            int zuGross = (fgetc(file2) != EOF);   // noch Daten übrig?
+            fclose(file2);
+
+            if (zuGross) {
+                status2 = 500;
+                strcpy(reason2, "Internal Server Error");
+                body2[0] = '\0';
+            } else {
+                status2 = 200;
+                strcpy(reason2, "OK");
+            }
+        }
+    }
+
+    else if(strcmp(path2, "/static/baz") == 0){
+
+        file2 = fopen("webserver/static/baz", "r");
+
+
+        if (file2 == NULL){
+            status2 = 404;
+            strcpy(reason2, "Not Found");
+        }
+
+        else{
+            size_t bytesRead = fread(body2, 1, bodylencap2 - 1, file2);
+            body2[bytesRead] = '\0';
+
+            int zuGross = (fgetc(file2) != EOF);   // noch Daten übrig?
+            fclose(file2);
+
+            if (zuGross) {
+                status2 = 500;
+                strcpy(reason2, "Internal Server Error");
+                body2[0] = '\0';
+            } else {
+                status2 = 200;
+                strcpy(reason2, "OK");
+            }
+        }
+    }
+
+    else if(strcmp(path2, "/static/foo") == 0){
+
+        file2 = fopen("webserver/static/foo", "r");
+
+        if (file2 == NULL){
+                status2 = 404;
+                strcpy(reason2, "Not Found");
+            }
+
+        else{
+            size_t bytesRead = fread(body2, 1, bodylencap2 - 1, file2);
+            body2[bytesRead] = '\0';
+
+            int zuGross = (fgetc(file2) != EOF);   // noch Daten übrig?
+            fclose(file2);
+
+            if (zuGross) {
+                status2 = 500;
+                strcpy(reason2, "Internal Server Error");
+                body2[0] = '\0';
+            } else {
+                status2 = 200;
+                strcpy(reason2, "OK");
+            }
+        }
+    }
+}
+
+
 
 
 int createResponse(char *package1,char *header1, char *response1, char *reason1, int status1, char *httpVersion1, char *body1, char *path1){
@@ -241,95 +327,11 @@ int createResponse(char *package1,char *header1, char *response1, char *reason1,
             //handleDelete(char* path2, char* reason2)
             status1 = handleDelete(path1, reason1);
         }
-
-
+        
         if (status1 == 404){
-            if(strcmp(path1, "/static/bar") == 0){
-
-                file = fopen("webserver/static/bar", "r");
-
-                if (file == NULL){
-                    status1 = 404;
-                    strcpy(reason1, "Not Found");
-                }
-
-                else{
-                    size_t bytesRead = fread(body1, 1, bodylencap1 - 1, file);
-                    body1[bytesRead] = '\0';
-
-                    int zuGross = (fgetc(file) != EOF);   // noch Daten übrig?
-                    fclose(file);
-
-                    if (zuGross) {
-                        status1 = 500;
-                        strcpy(reason1, "Internal Server Error");
-                        body1[0] = '\0';
-                    } else {
-                        status1 = 200;
-                        strcpy(reason1, "OK");
-                    }
-                }
-            }
-        
-
-        
-            else if(strcmp(path1, "/static/baz") == 0){
-
-                file = fopen("webserver/static/baz", "r");
-
-
-                if (file == NULL){
-                    status1 = 404;
-                    strcpy(reason1, "Not Found");
-                }
-
-                else{
-                    size_t bytesRead = fread(body1, 1, bodylencap1 - 1, file);
-                    body1[bytesRead] = '\0';
-
-                    int zuGross = (fgetc(file) != EOF);   // noch Daten übrig?
-                    fclose(file);
-
-                    if (zuGross) {
-                        status1 = 500;
-                        strcpy(reason1, "Internal Server Error");
-                        body1[0] = '\0';
-                    } else {
-                        status1 = 200;
-                        strcpy(reason1, "OK");
-                    }
-                }
+            //handleStatic(char* path2, int file2, int status2, int reason2, char* body2, int bodylencap2)
+            status1 = handleStatic(path1, file, status1, reason1, body1, bodylencap1);
         }
-                
-            else if(strcmp(path1, "/static/foo") == 0){
-
-                file = fopen("webserver/static/foo", "r");
-
-                if (file == NULL){
-                        status1 = 404;
-                        strcpy(reason1, "Not Found");
-                    }
-
-                else{
-                    size_t bytesRead = fread(body1, 1, bodylencap1 - 1, file);
-                    body1[bytesRead] = '\0';
-
-                    int zuGross = (fgetc(file) != EOF);   // noch Daten übrig?
-                    fclose(file);
-
-                    if (zuGross) {
-                        status1 = 500;
-                        strcpy(reason1, "Internal Server Error");
-                        body1[0] = '\0';
-                    } else {
-                        status1 = 200;
-                        strcpy(reason1, "OK");
-                    }
-                }
-            }
-        }    
-
-
 
     printf("Status: %d\n", status1);
     printf("Reason: %s\n", reason1);
